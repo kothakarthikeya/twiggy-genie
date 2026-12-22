@@ -1,6 +1,6 @@
-# Render Blueprint for Twiggy Genie (PostgreSQL + Backend API + Remote MCP Server).
-# Do NOT commit real secrets — Render generates JWT_SECRET_KEY automatically and
-# prompts you for GEMINI_API_KEY and your Vercel frontend origin.
+
+# Render Blueprint for Twiggy Genie
+# PostgreSQL + Backend API + Remote MCP Server
 
 databases:
   - name: twiggy-genie-db
@@ -9,11 +9,13 @@ databases:
     user: twiggy
 
 services:
+  # Remote MCP Server
   - type: web
     name: twiggy-genie-mcp
     runtime: python
     plan: free
-   startCommand: cd backend && alembic upgrade head && python -m scripts.seed_db && uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    buildCommand: pip install -r backend/requirements.txt
+    startCommand: cd backend && uvicorn app.main:app --host 0.0.0.0 --port $PORT
     healthCheckPath: /health
     envVars:
       - key: ENVIRONMENT
@@ -23,21 +25,21 @@ services:
           name: twiggy-genie-db
           property: connectionString
       - key: JWT_SECRET_KEY
-        sync: false  # Set to the SAME random >=32-char secret as twiggy-genie-api
+        sync: false
       - key: MCP_PUBLIC_URL
-        sync: false  # e.g. https://twiggy-genie-mcp.onrender.com
+        sync: false
       - key: MCP_ALLOWED_HOSTS
-        sync: false  # e.g. twiggy-genie-mcp.onrender.com,localhost:*
+        sync: false
       - key: MCP_ALLOWED_ORIGINS
-        sync: false  # e.g. https://twiggy-genie.vercel.app
+        sync: false
 
+  # Backend API
   - type: web
     name: twiggy-genie-api
     runtime: python
     plan: free
     buildCommand: pip install -r backend/requirements.txt
-    preDeployCommand: cd backend && alembic upgrade head && python -m scripts.seed_db
-    startCommand: cd backend && uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    startCommand: cd backend && alembic upgrade head && python -m scripts.seed_db && uvicorn app.main:app --host 0.0.0.0 --port $PORT
     healthCheckPath: /health
     envVars:
       - key: ENVIRONMENT
@@ -49,12 +51,12 @@ services:
           name: twiggy-genie-db
           property: connectionString
       - key: JWT_SECRET_KEY
-        sync: false  # Set to a strong random secret (>=32 chars); share with twiggy-genie-mcp
+        sync: false
       - key: GEMINI_API_KEY
-        sync: false  # Your Google AI Studio Gemini API key
+        sync: false
       - key: GEMINI_MODEL
         value: gemini-3.5-flash-lite
       - key: MCP_SERVER_URL
-        sync: false  # e.g. https://twiggy-genie-mcp.onrender.com/mcp
+        sync: false
       - key: CORS_ORIGINS
-        sync: false  # e.g. https://twiggy-genie.vercel.app
+        sync: false
