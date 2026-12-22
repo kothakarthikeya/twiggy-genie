@@ -1,0 +1,42 @@
+# Secrets and local environment files (never commit!)
+.env
+*.env
+!.env.example
+!backend/.env.example
+
+# Python caches & virtual environments
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.venv/
+venv/
+
+# Local test databases
+*.db
+*.sqlite
+*.sqlite3
+
+# OS / IDE files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Frontend dependencies and build output
+frontend/node_modules/
+frontend/dist/
+
+# Other generated files
+*.log
+npm-debug.log*
+
+
+# Frontend generated files
+frontend/node_modules/
+frontend/dist/
+frontend/tsconfig.tsbuildinfo
+
+# Logs
+*.log
+npm-debug.log*
